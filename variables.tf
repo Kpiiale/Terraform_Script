@@ -1,6 +1,3 @@
-# ---------------------------------------------------------------
-# Variables del proyecto TechUStart
-# ---------------------------------------------------------------
 variable "azure_region" {
   description = "Región de Azure donde se despliegan los recursos"
   type        = string

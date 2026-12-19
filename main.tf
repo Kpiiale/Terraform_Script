@@ -1,6 +1,3 @@
-# ---------------------------------------------------------------
-# 1. Configuración de Terraform (bloqueo de versiones)
-# ---------------------------------------------------------------
 terraform {
   required_version = ">= 1.5.0"
 
@@ -12,18 +9,11 @@ terraform {
   }
 }
 
-# ---------------------------------------------------------------
-# 2. Proveedor
-#    El subscription_id se toma de la variable ARM_SUBSCRIPTION_ID
-# ---------------------------------------------------------------
 provider "azurerm" {
   features {}
   resource_provider_registrations = "none"
 }
 
-# ---------------------------------------------------------------
-# 3. Grupo de Recursos
-# ---------------------------------------------------------------
 resource "azurerm_resource_group" "rg" {
   name     = "rg-techustart-w3"
   location = var.azure_region
@@ -33,9 +23,7 @@ resource "azurerm_resource_group" "rg" {
   }
 }
 
-# ---------------------------------------------------------------
-# 4. Red básica: VNet, Subred e IP Pública
-# ---------------------------------------------------------------
+
 resource "azurerm_virtual_network" "vnet" {
   name                = "vnet-techustart"
   address_space       = ["10.0.0.0/16"]
@@ -66,9 +54,6 @@ resource "azurerm_public_ip" "pip" {
   }
 }
 
-# ---------------------------------------------------------------
-# 5. Grupo de Seguridad de Red: SOLO puerto 80 entrante
-# ---------------------------------------------------------------
 resource "azurerm_network_security_group" "nsg" {
   name                = "nsg-techustart-web"
   location            = azurerm_resource_group.rg.location
@@ -91,9 +76,6 @@ resource "azurerm_network_security_group" "nsg" {
   }
 }
 
-# ---------------------------------------------------------------
-# 6. Interfaz de Red (vinculada a la subred y a la IP pública)
-# ---------------------------------------------------------------
 resource "azurerm_network_interface" "nic" {
   name                = "nic-techustart-web"
   location            = azurerm_resource_group.rg.location
@@ -117,9 +99,6 @@ resource "azurerm_network_interface_security_group_association" "nic_nsg" {
   network_security_group_id = azurerm_network_security_group.nsg.id
 }
 
-# ---------------------------------------------------------------
-# 7. Máquina Virtual Linux (Ubuntu Server de Canonical)
-# ---------------------------------------------------------------
 resource "azurerm_linux_virtual_machine" "vm" {
   name                  = "vm-techustart-web"
   location              = azurerm_resource_group.rg.location
@@ -147,7 +126,6 @@ resource "azurerm_linux_virtual_machine" "vm" {
     version   = "latest"
   }
 
-  # 8. Automatización: script Bash en Base64 que instala Apache
   custom_data = base64encode(<<-EOT
     #!/bin/bash
     sudo apt update && sudo apt install apache2 -y
@@ -160,9 +138,6 @@ resource "azurerm_linux_virtual_machine" "vm" {
   }
 }
 
-# ---------------------------------------------------------------
-# 9. Output: IP pública de la VM
-# ---------------------------------------------------------------
 output "ip_publica_vm" {
   description = "Dirección IP pública de la VM"
   value       = azurerm_public_ip.pip.ip_address
